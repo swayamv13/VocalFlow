@@ -1,119 +1,79 @@
-# VocalFlow
+# VocalFlow Clone for Windows
 
-A lightweight macOS menu bar app that lets you dictate into any text field — anywhere on your Mac — using a hold-to-record hotkey.
+Windows-compatible clone of VocalFlow created for the Hiringg assignment.
 
-Hold a key → speak → release → text appears at your cursor.
+This project provides:
+- Voice recording from microphone
+- Transcription using Deepgram
+- Optional text improvement using Grok (xAI-compatible chat API)
+- Balance section that shows:
+  - Deepgram balance
+  - Grok balance / availability
 
-## How it works
+## Extra feature requirement covered
 
-1. Hold the configured hotkey (e.g. Right Option)
-2. Speak
-3. Release — the transcript is injected at your cursor via simulated paste
+1. Show Deepgram balance and Grok balance in the UI.
+2. Deepgram key is hardcoded through a config file (`config.py`) as requested.
 
-Audio is streamed in real-time to [Deepgram](https://deepgram.com) for transcription. Optionally, the raw transcript is passed through [Groq](https://groq.com) for spelling correction, grammar correction, code-mix transliteration, or translation before injection.
+## Tech stack
 
-## Features
+- Python 3.10+
+- Tkinter (desktop UI)
+- Deepgram REST API
+- Grok (OpenAI-compatible API style)
 
-- **Hold-to-record hotkey** — configurable: Right Option, Left Option, Right/Left Command, or Fn
-- **Real-time streaming ASR** — powered by Deepgram's WebSocket API
-- **Post-processing via Groq LLM**
-  - Spelling correction
-  - Grammar correction
-  - Code-mix transliteration (Hinglish, Tanglish, Spanglish, and 13 more)
-  - Translation to any target language
-- **Works in any app** — text is injected via simulated Cmd+V
-- **Menu bar app** — no Dock icon, minimal footprint
-- **API keys stored in Keychain** — never written to disk in plaintext
+## Files
 
-## Requirements
+- `main.py` - Main desktop app
+- `config.py` - API keys and constants (contains hardcoded Deepgram key field)
+- `audio_recorder.py` - WAV recording helper
+- `deepgram_service.py` - Deepgram transcription + balance logic
+- `grok_service.py` - Grok text improvement + balance probing
+- `requirements.txt` - Dependencies
 
-- macOS 13 Ventura or later
-- [Deepgram API key](https://console.deepgram.com/signup) (free tier available)
-- [Groq API key](https://console.groq.com) (optional, for post-processing)
-- Xcode Command Line Tools or Xcode (to build from source)
+## Setup (Windows)
 
-## Installation (Pre-built)
+1. Open this folder in terminal.
+2. Create and activate venv:
 
-Download the latest `VocalFlow.app.zip` from the [Releases](../../releases) page, unzip it, and move it to `/Applications`.
-
-Because VocalFlow is not notarized by Apple, macOS will block it on first launch with a *"cannot be opened because the developer cannot be verified"* warning. Run this one-time command to clear the quarantine flag:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/VocalFlow.app
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
 ```
 
-Then open it normally. You will not need to run this again.
+3. Install packages:
 
-> **Why is this needed?** macOS Gatekeeper flags apps downloaded from the internet that aren't signed with a paid Apple Developer certificate. The command above removes that flag — it does not disable any security globally.
-
----
-
-## Build & Run
-
-```bash
-# Build release .app bundle
-./build.sh
-
-# Launch
-open VocalFlow.app
+```powershell
+pip install -r requirements.txt
 ```
 
-After launch, grant permissions when prompted:
-- **Microphone** — for audio capture
-- **Accessibility** — for global hotkey detection and text injection
+4. Open `config.py` and set:
+   - `DEEPGRAM_API_KEY` (required)
+   - `GROK_API_KEY` (optional)
 
-> After every rebuild, you must re-grant Accessibility permission in
-> System Settings → Privacy & Security → Accessibility.
+5. Run app:
 
-### Run with logs (for development)
-
-```bash
-# Run the binary directly — stdout/stderr appear in the terminal
-./VocalFlow.app/Contents/MacOS/VocalFlow
-
-# Or build a debug binary and run via Swift
-swift run
-
-# Stream system logs for a running instance
-log stream --predicate 'process == "VocalFlow"' --level debug
+```powershell
+python main.py
 ```
 
-## Setup
+## How to use
 
-1. Click the VocalFlow icon in the menu bar → **Settings**
-2. Paste your **Deepgram API key** and click **Save**, then **Fetch Models**
-3. Choose a model and language
-4. (Optional) Paste your **Groq API key**, fetch models, and enable any post-processing options
-5. Choose your preferred hotkey
-6. Start dictating
+1. Launch app.
+2. Click `Refresh Balances`.
+3. Adjust recording duration.
+4. Click `Start Recording`.
+5. Wait for transcript output.
+6. Optionally enable `Post-process using Grok`.
 
-## Project Structure
+## Submission notes
 
-```
-Sources/VocalFlow/
-├── main.swift              # Entry point
-├── AppDelegate.swift       # App lifecycle
-├── AppState.swift          # Shared state, settings persistence
-├── HotkeyManager.swift     # Global modifier-key monitor
-├── AudioEngine.swift       # Microphone capture (AVAudioEngine)
-├── DeepgramService.swift   # WebSocket streaming to Deepgram
-├── GroqService.swift       # LLM post-processing via Groq
-├── TextInjector.swift      # Clipboard-based text injection
-├── MenuBarController.swift # Menu bar icon and popover
-├── SettingsView.swift      # SwiftUI settings panel
-├── PermissionsManager.swift# Microphone & Accessibility permissions
-└── KeychainService.swift   # Secure API key storage
-```
-
-## Contributing
-
-Pull requests are welcome. For significant changes, open an issue first to discuss what you'd like to change.
-
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/my-feature`)
-3. Commit your changes
-4. Open a pull request
+- Do not upload `node_modules` (not used in this project).
+- If zipping this project, exclude:
+  - `.venv/`
+  - `__pycache__/`
+  - any local cache files
 
 ## License
 
-[MIT](LICENSE)
+MIT (same as upstream VocalFlow repository)

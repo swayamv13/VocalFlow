@@ -24,3 +24,11 @@ __MACOSX/
 *.key
 *.p12
 *.mobileprovision
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
